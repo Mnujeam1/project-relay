@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="./style.css">
+<title>Project Relay | Verify agent handoffs</title>
+</head>
+<body>
+<main>
+<header><a href="./" class="brand" lang="en" dir="ltr">Project Relay</a><span class="privacy">Runs in your browser</span></header>
+<section class="intro">
+<h1>Before you call it done,<br>show the commit.</h1>
+<p>Compare a Codex or Claude handoff with the Git revision and its check results. See what matches, what’s missing, and what blocks the handoff.</p>
+</section>
+<section class="board" aria-label="Verify a handoff">
+<div class="casebar">
+ <label for="cases">Synthetic scenarios <select id="cases"><option value="">Choose a scenario</option></select></label>
+ <button id="preset" type="button">Try a stale test result</button>
+ <button id="clear" type="button">Clear inputs</button>
+</div>
+<div class="layout">
+<form id="compare">
+ <label for="input">Agent claim and evidence <span>JSON</span></label>
+ <textarea id="input" dir="ltr" spellcheck="false" required rows="13" maxlength="150000" placeholder='{"record":{…},"observed":{…}}'></textarea>
+ <label for="policy">Required checks <small>Set by you, not the agent</small></label>
+ <input id="policy" dir="ltr" placeholder="unit, lint" maxlength="500" value="unit, lint" spellcheck="false">
+ <button class="primary" type="submit">Compare evidence</button>
+</form>
+<section class="verdict" aria-live="polite">
+ <p id="result" class="state">Waiting for evidence</p>
+ <p id="meaning">This preview compares the evidence you provide. It does not run checks.</p>
+ <dl id="commits"></dl>
+ <ul id="findings"></ul>
+ <p id="expected"></p>
+ <button id="copy" type="button" hidden>Copy handoff for the next agent</button>
+ <p id="copyStatus" role="status"></p>
+</section>
+</div>
+</section>
+<footer>Handoff verification is not permission to merge or deploy. Your inputs are neither sent nor saved.</footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

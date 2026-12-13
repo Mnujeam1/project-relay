@@ -1,0 +1,1 @@
+{"required":["unit","lint"],"commands":{"unit":["npm","test"],"lint":["npm","run","lint"]}}

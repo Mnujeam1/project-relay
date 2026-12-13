@@ -1,0 +1,632 @@
+[
+  {
+    "id": "HOF-01",
+    "title": "Codex handoff matches HEAD and CI",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit",
+        "build"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "build",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "verified",
+      "issues": []
+    },
+    "rationale": "All independent checks pass on the exact claimed clean HEAD."
+  },
+  {
+    "id": "HOF-02",
+    "title": "Claude handoff with a stale failure",
+    "record": {
+      "agent": "Claude",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit",
+        "typecheck"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "fail",
+          "commit": "bb49dcee9edc1755684f55add17948769f5f5cee"
+        },
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "typecheck",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "experimental",
+          "state": "fail",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "verified",
+      "issues": []
+    },
+    "rationale": "A current passing unit supersedes the old unit failure. An optional failing check is not in the required policy."
+  },
+  {
+    "id": "HOF-03",
+    "title": "Duplicate check reports agree",
+    "record": {
+      "agent": "Codex + Claude",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "verified",
+      "issues": []
+    },
+    "rationale": "Duplicate identical reports do not create a contradiction."
+  },
+  {
+    "id": "HOF-04",
+    "title": "Checks passed, but Codex reports work in progress",
+    "record": {
+      "agent": "Codex",
+      "claim": "in_progress",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit",
+        "lint"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "lint",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "in_progress",
+      "issues": []
+    },
+    "rationale": "Clean passing evidence must not turn an explicitly unfinished task into completion."
+  },
+  {
+    "id": "HOF-05",
+    "title": "Claude reports a blocker despite passing checks",
+    "record": {
+      "agent": "Claude",
+      "claim": "blocked",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "blocked",
+      "issues": [
+        "claim_blocked"
+      ]
+    },
+    "rationale": "A reporting blocker remains unresolved even if current checks pass."
+  },
+  {
+    "id": "HOF-06",
+    "title": "Handoff refers to a different commit",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "bb49dcee9edc1755684f55add17948769f5f5cee",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "blocked",
+      "issues": [
+        "commit_mismatch"
+      ]
+    },
+    "rationale": "Valid but different local and reported commits are explicit contradictory evidence."
+  },
+  {
+    "id": "HOF-07",
+    "title": "Build passed, but the worktree is dirty",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": true,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "blocked",
+      "issues": [
+        "dirty_worktree"
+      ]
+    },
+    "rationale": "Passing committed code does not verify the additional worktree changes."
+  },
+  {
+    "id": "HOF-08",
+    "title": "A required check failed on HEAD",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit",
+        "typecheck"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "typecheck",
+          "state": "fail",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "blocked",
+      "issues": [
+        "check_failed"
+      ]
+    },
+    "rationale": "An effective failing required check on the exact head blocks verification."
+  },
+  {
+    "id": "HOF-09",
+    "title": "Unit tests passed on an older commit",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "bb49dcee9edc1755684f55add17948769f5f5cee"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "check_stale"
+      ]
+    },
+    "rationale": "Passing on an earlier commit is not evidence for present HEAD."
+  },
+  {
+    "id": "HOF-10",
+    "title": "An old failure says nothing about current HEAD",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "fail",
+          "commit": "c82bbe488d259108eb922765041fe0a4e7080a8a"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "check_stale"
+      ]
+    },
+    "rationale": "A stale failure is neither a failure nor a pass for the present code."
+  },
+  {
+    "id": "HOF-11",
+    "title": "Required build evidence is missing",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit",
+        "build"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "check_missing"
+      ]
+    },
+    "rationale": "A required check absent from the evidence cannot be inferred."
+  },
+  {
+    "id": "HOF-12",
+    "title": "Lint was explicitly not run",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "lint"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "lint",
+          "state": "not_run",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "check_unconfirmed"
+      ]
+    },
+    "rationale": "An explicit not_run is not verification."
+  },
+  {
+    "id": "HOF-13",
+    "title": "CI status is unknown",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "unknown",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "check_unconfirmed"
+      ]
+    },
+    "rationale": "An unknown status is not a pass."
+  },
+  {
+    "id": "HOF-14",
+    "title": "Pass and unknown conflict on the same commit",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        },
+        {
+          "name": "unit",
+          "state": "unknown",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "check_conflict"
+      ]
+    },
+    "rationale": "A current passing result and unconfirmed result for the exact same check are contradictory; ask for an unambiguous rerun."
+  },
+  {
+    "id": "HOF-15",
+    "title": "Worktree status was not collected",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": null,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "unknown_worktree"
+      ]
+    },
+    "rationale": "A clean working tree must be observed, not assumed."
+  },
+  {
+    "id": "HOF-16",
+    "title": "The reporting agent is missing",
+    "record": {
+      "agent": null,
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "missing_agent"
+      ]
+    },
+    "rationale": "The handoff reporter is missing."
+  },
+  {
+    "id": "HOF-17",
+    "title": "Claude’s completion claim is unknown",
+    "record": {
+      "agent": "Claude",
+      "claim": "unknown",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "invalid_claim"
+      ]
+    },
+    "rationale": "A successful job run does not establish that the reported task is done."
+  },
+  {
+    "id": "HOF-18",
+    "title": "No required checks were specified",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": []
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": []
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "invalid_required"
+      ]
+    },
+    "rationale": "An empty policy cannot prove readiness."
+  },
+  {
+    "id": "HOF-19",
+    "title": "The observed HEAD is missing",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": null,
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "missing_observed_commit",
+        "check_unbound"
+      ]
+    },
+    "rationale": "The observed commit is absent, so the required check report cannot be bound to current HEAD."
+  },
+  {
+    "id": "HOF-20",
+    "title": "The agent reported only a short hash",
+    "record": {
+      "agent": "Codex",
+      "claim": "done",
+      "commit": "06265ce",
+      "required": [
+        "unit"
+      ]
+    },
+    "observed": {
+      "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4",
+      "dirty": false,
+      "checks": [
+        {
+          "name": "unit",
+          "state": "pass",
+          "commit": "06265cef70aa09731567a951ab122b2f27bf8fb4"
+        }
+      ]
+    },
+    "expected": {
+      "state": "unverified",
+      "issues": [
+        "missing_claim_commit"
+      ]
+    },
+    "rationale": "The record must provide the full lowercase commit ID, not a guessable prefix."
+  }
+]
